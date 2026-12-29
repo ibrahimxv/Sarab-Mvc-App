@@ -1,4 +1,9 @@
-﻿<!DOCTYPE html>
+﻿@inject SarabMvcApp.Data.AppDbContext _context
+@{
+    var settings = _context.SiteSettings.ToDictionary(s => s.Key, s => s.Value);
+    var categories = _context.Categories.ToList();
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -29,17 +34,17 @@
         <div class="container">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <div class="top-contact d-flex flex-wrap">
-                    <span><i class="fas fa-phone-alt"></i>+1 (800) 123-4567</span>
-                    <span><i class="fas fa-envelope"></i>hello@sarabfood.com</span>
-                    <span><i class="fas fa-map-marker-alt"></i>42 Flavor Street, NY</span>
+                    <span><i class="fas fa-phone-alt"></i>@(settings.GetValueOrDefault("Phone") ?? "+1 (800) 123-4567")</span>
+                    <span><i class="fas fa-envelope"></i>@(settings.GetValueOrDefault("Email") ?? "hello@sarabfood.com")</span>
+                    <span><i class="fas fa-map-marker-alt"></i>@(settings.GetValueOrDefault("ShortAddress") ?? "42 Flavor Street, NY")</span>
                 </div>
                 <div class="d-flex align-items-center gap-3">
-                    <span class="ttag"><i class="fas fa-fire me-1"></i>Free Delivery Today!</span>
+                    <span class="ttag"><i class="fas fa-fire me-1"></i>@(settings.GetValueOrDefault("PromoBanner") ?? "Free Delivery Today!")</span>
                     <div class="tsoc">
-                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#"><i class="fab fa-instagram"></i></a>
-                        <a href="#"><i class="fab fa-tiktok"></i></a>
-                        <a href="#"><i class="fab fa-youtube"></i></a>
+                        <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-instagram"></i></a>
+                        <a href="https://www.tiktok.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-tiktok"></i></a>
+                        <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-youtube"></i></a>
                     </div>
                 </div>
             </div>
@@ -96,26 +101,14 @@
             <!-- Categories inside search box -->
             <div class="sovcats">
                 <div class="sovcat active" data-cat="all">
-                    <img src="~/img/menu/1.jpg" alt="" />All Items
+                    <img src="~/img/menu/1.jpg" alt="All Items" />All Items
                 </div>
-                <div class="sovcat" data-cat="burgers">
-                    <img src="~/img/menu/1.jpg" alt="" />Burgers
-                </div>
-                <div class="sovcat" data-cat="pizza">
-                    <img src="~/img/menu/2.jpg" alt="" />Pizza
-                </div>
-                <div class="sovcat" data-cat="chicken">
-                    <img src="~/img/menu/3.jpg" alt="" />Chicken
-                </div>
-                <div class="sovcat" data-cat="wraps">
-                    <img src="~/img/menu/4.jpg" alt="" />Wraps
-                </div>
-                <div class="sovcat" data-cat="pasta">
-                    <img src="~/img/menu/5.jpg" alt="" />Pasta
-                </div>
-                <div class="sovcat" data-cat="desserts">
-                    <img src="~/img/menu/6.jpg" alt="" />Desserts
-                </div>
+                @foreach (var cat in categories)
+                {
+                    <div class="sovcat" data-cat="@cat.Slug">
+                        <img src="@cat.ImageUrl" alt="@cat.Name" />@cat.Name
+                    </div>
+                }
             </div>
             <div class="sovtrend">
                 <p><i class="fas fa-fire me-1" style="color:var(--secondary);"></i>Trending Searches</p>
@@ -140,11 +133,11 @@
                     <div class="fnm">Sar<span>ab</span></div>
                     <p class="fdesc">We bring the world's finest flavors together in a fast, friendly, and affordable experience. Every meal crafted with love.</p>
                     <div class="fsoc">
-                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#"><i class="fab fa-instagram"></i></a>
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-                        <a href="#"><i class="fab fa-youtube"></i></a>
-                        <a href="#"><i class="fab fa-tiktok"></i></a>
+                        <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-instagram"></i></a>
+                        <a href="https://twitter.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-twitter"></i></a>
+                        <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-youtube"></i></a>
+                        <a href="https://www.tiktok.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-tiktok"></i></a>
                     </div>
                 </div>
                 <div class="col-sm-6 col-lg-2">
@@ -161,31 +154,29 @@
                 <div class="col-sm-6 col-lg-2">
                     <div class="ftit">Our Menu</div>
                     <ul class="flinks ps-0">
-                        <li><a href="#menu"><i class="fas fa-chevron-right"></i>Burgers</a></li>
-                        <li><a href="#menu"><i class="fas fa-chevron-right"></i>Pizza</a></li>
-                        <li><a href="#menu"><i class="fas fa-chevron-right"></i>Fried Chicken</a></li>
-                        <li><a href="#menu"><i class="fas fa-chevron-right"></i>Wraps &amp; Rolls</a></li>
-                        <li><a href="#menu"><i class="fas fa-chevron-right"></i>Pasta</a></li>
-                        <li><a href="#menu"><i class="fas fa-chevron-right"></i>Desserts</a></li>
+                        @foreach (var cat in categories)
+                        {
+                            <li><a href="#menu"><i class="fas fa-chevron-right"></i>@cat.Name</a></li>
+                        }
                     </ul>
                 </div>
                 <div class="col-lg-4">
                     <div class="ftit">Get In Touch</div>
                     <div class="fci">
                         <div class="fciico"><i class="fas fa-map-marker-alt"></i></div>
-                        <div class="fciinfo"><strong>Address</strong>42 Flavor Street, Manhattan, NY 10001</div>
+                        <div class="fciinfo"><strong>Address</strong>@(settings.GetValueOrDefault("Address") ?? "42 Flavor Street, Manhattan, NY 10001")</div>
                     </div>
                     <div class="fci">
                         <div class="fciico"><i class="fas fa-phone-alt"></i></div>
-                        <div class="fciinfo"><strong>Phone</strong>+1 (800) 123-4567</div>
+                        <div class="fciinfo"><strong>Phone</strong>@(settings.GetValueOrDefault("Phone") ?? "+1 (800) 123-4567")</div>
                     </div>
                     <div class="fci">
                         <div class="fciico"><i class="fas fa-envelope"></i></div>
-                        <div class="fciinfo"><strong>Email</strong>hello@sarabfood.com</div>
+                        <div class="fciinfo"><strong>Email</strong>@(settings.GetValueOrDefault("Email") ?? "hello@sarabfood.com")</div>
                     </div>
                     <div class="fci">
                         <div class="fciico"><i class="fas fa-clock"></i></div>
-                        <div class="fciinfo"><strong>Hours</strong>Wed - Sun: 09 AM - 11 PM</div>
+                        <div class="fciinfo"><strong>Hours</strong>@(settings.GetValueOrDefault("Hours") ?? "Wed - Sun: 09 AM - 11 PM")</div>
                     </div>
                 </div>
             </div>

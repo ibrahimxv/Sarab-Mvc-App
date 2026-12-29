@@ -1,4 +1,6 @@
-﻿<!-- ============================================================
+﻿@model HomeViewModel
+
+<!-- ============================================================
    HERO
    ============================================================ -->
 <section id="hero">
@@ -87,46 +89,25 @@
         <div class="row g-3 justify-content-center">
             <div class="col-6 col-sm-4 col-md-3 col-lg-2" data-aos="zoom-in" data-aos-delay="0">
                 <div class="catcard active" data-filter="all">
-                    <img class="catimg" src="~/img/category/1.jpg" alt="" />
+                    <img class="catimg" src="~/img/category/1.jpg" alt="All Items" />
                     <div class="catnm">All Items</div>
-                    <div class="catct">99 items</div>
+                    <div class="catct">@Model.MenuItems.Count items</div>
                 </div>
             </div>
-            <div class="col-6 col-sm-4 col-md-3 col-lg-2" data-aos="zoom-in" data-aos-delay="70">
-                <div class="catcard" data-filter="burgers">
-                    <img class="catimg" src="~/img/category/2.jpg" alt="" />
-                    <div class="catnm">Burgers</div>
-                    <div class="catct">24 items</div>
+            @{
+                int catDelay = 70;
+            }
+            @foreach (var cat in Model.Categories)
+            {
+                <div class="col-6 col-sm-4 col-md-3 col-lg-2" data-aos="zoom-in" data-aos-delay="@catDelay">
+                    <div class="catcard" data-filter="@cat.Slug">
+                        <img class="catimg" src="@cat.ImageUrl" alt="@cat.Name" />
+                        <div class="catnm">@cat.Name</div>
+                        <div class="catct">@cat.MenuItems.Count items</div>
+                    </div>
                 </div>
-            </div>
-            <div class="col-6 col-sm-4 col-md-3 col-lg-2" data-aos="zoom-in" data-aos-delay="140">
-                <div class="catcard" data-filter="pizza">
-                    <img class="catimg" src="~/img/category/3.jpg" alt="" />
-                    <div class="catnm">Pizza</div>
-                    <div class="catct">18 items</div>
-                </div>
-            </div>
-            <div class="col-6 col-sm-4 col-md-3 col-lg-2" data-aos="zoom-in" data-aos-delay="210">
-                <div class="catcard" data-filter="chicken">
-                    <img class="catimg" src="~/img/category/4.jpg" alt="" />
-                    <div class="catnm">Fried Chicken</div>
-                    <div class="catct">15 items</div>
-                </div>
-            </div>
-            <div class="col-6 col-sm-4 col-md-3 col-lg-2" data-aos="zoom-in" data-aos-delay="280">
-                <div class="catcard" data-filter="wraps">
-                    <img class="catimg" src="~/img/category/5.jpg" alt="" />
-                    <div class="catnm">Wraps</div>
-                    <div class="catct">12 items</div>
-                </div>
-            </div>
-            <div class="col-6 col-sm-4 col-md-3 col-lg-2" data-aos="zoom-in" data-aos-delay="350">
-                <div class="catcard" data-filter="desserts">
-                    <img class="catimg" src="~/img/category/6.jpg" alt="" />
-                    <div class="catnm">Desserts</div>
-                    <div class="catct">20 items</div>
-                </div>
-            </div>
+                catDelay += 70;
+            }
         </div>
     </div>
 </section>
@@ -189,193 +170,60 @@
         <!-- FIX 3 - filter buttons -->
         <div class="text-center mb-4" data-aos="fade-up">
             <button class="filtbtn active" data-f="all">All</button>
-            <button class="filtbtn" data-f="burgers">Burgers</button>
-            <button class="filtbtn" data-f="pizza">Pizza</button>
-            <button class="filtbtn" data-f="chicken">Chicken</button>
-            <button class="filtbtn" data-f="wraps">Wraps</button>
-            <button class="filtbtn" data-f="desserts">Desserts</button>
-            <button class="filtbtn" data-f="pasta">Pasta</button>
+            @foreach (var cat in Model.Categories)
+            {
+                <button class="filtbtn" data-f="@cat.Slug">@cat.Name</button>
+            }
         </div>
         <div class="row g-4" id="mgrid">
-            <!-- CARD 1: Burgers -->
-            <div class="col-sm-6 col-lg-4 mwrap" data-c="burgers" data-aos="fade-up">
-                <div class="mcard"
-                     data-img="/img/menu/1.jpg"
-                     data-title="Classic Smash Burger"
-                     data-cat="Burgers"
-                     data-price="$14.99" data-old="$18.99"
-                     data-rating="4.9" data-reviews="128"
-                     data-cal="620" data-time="12"
-                     data-desc="Double smashed patty, cheddar cheese, caramelized onions, house pickles and our legendary special sauce. Made fresh to order on a toasted brioche bun."
-                     data-tags="Spicy,Bestseller,Beef">
-                    <div class="mimg">
-                        <img src="~/img/menu/1.jpg" alt="Smash Burger" />
-                        <div class="mbdg hot"><i class="fas fa-star"></i> Hot</div>
-                        <div class="mhrt"><i class="far fa-heart"></i></div>
-                    </div>
-                    <div class="mbody">
-                        <div class="mcat">Burgers</div>
-                        <div class="mtit">Classic Smash Burger</div>
-                        <div class="mdesc">Double smashed patty, cheddar, caramelized onions, pickles &amp; special sauce</div>
-                        <div class="mfoot">
-                            <div>
-                                <div class="mprice">$14.99 <small>$18.99</small></div>
-                                <div class="mstars"><i class="fas fa-star"></i> <span style="color:#bbb;font-size:.7rem;">(128)</span></div>
+            @foreach (var item in Model.MenuItems)
+            {
+                var itemTags = string.Join(",", Model.MenuItemTags
+                    .Where(mt => mt.MenuItemId == item.Id)
+                    .Select(mt => mt.Tag.Name));
+                var badgeClass = item.Badge == "New" ? "new" : (item.Badge == "Hot" || item.Badge == "Chef's Pick" ? "hot" : "");
+                <div class="col-sm-6 col-lg-4 mwrap" data-c="@item.category.Slug" data-aos="fade-up">
+                    <div class="mcard"
+                         data-img="@item.ImageUrl"
+                         data-title="@item.Title"
+                         data-cat="@item.category.Name"
+                         data-price="$@item.Price.ToString("0.00")"
+                         data-old="@(item.OldPrice.HasValue ? "$" + item.OldPrice.Value.ToString("0.00") : "")"
+                         data-rating="@item.Ratings.ToString("0.0")"
+                         data-reviews="@item.ReviewCount"
+                         data-cal="@item.Calories"
+                         data-time="@item.PrepTime"
+                         data-desc="@item.Description"
+                         data-tags="@itemTags">
+                        <div class="mimg">
+                            <img src="@item.ImageUrl" alt="@item.Title" />
+                            @if (!string.IsNullOrEmpty(item.Badge))
+                            {
+                                <div class="mbdg @badgeClass"><i class="fas fa-star"></i> @item.Badge</div>
+                            }
+                            <div class="mhrt"><i class="far fa-heart"></i></div>
+                        </div>
+                        <div class="mbody">
+                            <div class="mcat">@item.category.Name</div>
+                            <div class="mtit">@item.Title</div>
+                            <div class="mdesc">@item.Description</div>
+                            <div class="mfoot">
+                                <div>
+                                    <div class="mprice">
+                                        $@item.Price.ToString("0.00")
+                                        @if (item.OldPrice.HasValue)
+                                        {
+                                            <small>$@item.OldPrice.Value.ToString("0.00")</small>
+                                        }
+                                    </div>
+                                    <div class="mstars"><i class="fas fa-star"></i> <span style="color:#bbb;font-size:.7rem;">(@item.ReviewCount)</span></div>
+                                </div>
+                                <button class="madd" title="View Details"><i class="fas fa-plus"></i></button>
                             </div>
-                            <button class="madd" title="View Details"><i class="fas fa-plus"></i></button>
                         </div>
                     </div>
                 </div>
-            </div>
-            <!-- CARD 2: Pizza -->
-            <div class="col-sm-6 col-lg-4 mwrap" data-c="pizza" data-aos="fade-up" data-aos-delay="80">
-                <div class="mcard"
-                     data-img="/img/menu/2.jpg"
-                     data-title="Margherita Royale"
-                     data-cat="Pizza"
-                     data-price="$19.99" data-old="$24.99"
-                     data-rating="4.8" data-reviews="95"
-                     data-cal="480" data-time="18"
-                     data-desc="San Marzano tomatoes, fresh buffalo mozzarella, fragrant basil leaves, drizzled with Italian truffle oil on a hand-stretched sourdough base."
-                     data-tags="Vegetarian,New,Italian">
-                    <div class="mimg">
-                        <img src="~/img/menu/2.jpg" alt="Pizza" />
-                        <div class="mbdg new"><i class="fas fa-star"></i> New</div>
-                        <div class="mhrt"><i class="far fa-heart"></i></div>
-                    </div>
-                    <div class="mbody">
-                        <div class="mcat">Pizza</div>
-                        <div class="mtit">Margherita Royale</div>
-                        <div class="mdesc">San Marzano tomatoes, buffalo mozzarella, basil &amp; truffle oil on sourdough</div>
-                        <div class="mfoot">
-                            <div>
-                                <div class="mprice">$19.99 <small>$24.99</small></div>
-                                <div class="mstars"><i class="fas fa-star"></i> <span style="color:#bbb;font-size:.7rem;">(95)</span></div>
-                            </div>
-                            <button class="madd" title="View Details"><i class="fas fa-plus"></i></button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- CARD 3: Chicken -->
-            <div class="col-sm-6 col-lg-4 mwrap" data-c="chicken" data-aos="fade-up" data-aos-delay="160">
-                <div class="mcard"
-                     data-img="/img/menu/3.jpg"
-                     data-title="Nashville Hot Chicken"
-                     data-cat="Chicken"
-                     data-price="$12.99" data-old="$16.99"
-                     data-rating="5.0" data-reviews="210"
-                     data-cal="710" data-time="15"
-                     data-desc="Extra-crispy fried chicken tossed in our signature fiery Nashville spice blend, served with honey drizzle and house pickles on a toasted brioche bun."
-                     data-tags="Spicy,Bestseller,Crispy">
-                    <div class="mimg">
-                        <img src="~/img/menu/3.jpg" alt="Chicken" />
-                        <div class="mbdg"><i class="fas fa-star"></i> Best Seller</div>
-                        <div class="mhrt"><i class="far fa-heart"></i></div>
-                    </div>
-                    <div class="mbody">
-                        <div class="mcat">Chicken</div>
-                        <div class="mtit">Nashville Hot Chicken</div>
-                        <div class="mdesc">Crispy fried chicken in fiery Nashville spice blend with honey drizzle</div>
-                        <div class="mfoot">
-                            <div>
-                                <div class="mprice">$12.99 <small>$16.99</small></div>
-                                <div class="mstars"><i class="fas fa-star"></i> <span style="color:#bbb;font-size:.7rem;">(210)</span></div>
-                            </div>
-                            <button class="madd" title="View Details"><i class="fas fa-plus"></i></button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- CARD 4: Wraps -->
-            <div class="col-sm-6 col-lg-4 mwrap" data-c="wraps" data-aos="fade-up">
-                <div class="mcard"
-                     data-img="/img/menu/4.jpg"
-                     data-title="Loaded Fajita Wrap"
-                     data-cat="Wraps"
-                     data-price="$10.99" data-old=""
-                     data-rating="4.5" data-reviews="74"
-                     data-cal="520" data-time="10"
-                     data-desc="Grilled chicken strips, sautéed bell peppers and onions, sour cream, fresh guacamole and salsa wrapped in a warm flour tortilla with melted cheddar."
-                     data-tags="Grilled,Fresh,Mexican">
-                    <div class="mimg">
-                        <img src="~/img/menu/4.jpg" alt="Wrap" />
-                        <div class="mhrt"><i class="far fa-heart"></i></div>
-                    </div>
-                    <div class="mbody">
-                        <div class="mcat">Wraps</div>
-                        <div class="mtit">Loaded Fajita Wrap</div>
-                        <div class="mdesc">Grilled chicken, peppers, sour cream &amp; guacamole in a warm tortilla</div>
-                        <div class="mfoot">
-                            <div>
-                                <div class="mprice">$10.99</div>
-                                <div class="mstars"><i class="fas fa-star"></i> <span style="color:#bbb;font-size:.7rem;">(74)</span></div>
-                            </div>
-                            <button class="madd" title="View Details"><i class="fas fa-plus"></i></button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- CARD 5: Desserts -->
-            <div class="col-sm-6 col-lg-4 mwrap" data-c="desserts" data-aos="fade-up" data-aos-delay="80">
-                <div class="mcard"
-                     data-img="/img/menu/5.jpg"
-                     data-title="Nutella Lava Cake"
-                     data-cat="Desserts"
-                     data-price="$8.99" data-old="$11.99"
-                     data-rating="4.9" data-reviews="56"
-                     data-cal="390" data-time="8"
-                     data-desc="Warm molten chocolate cake with a gooey Nutella center, served alongside Madagascar vanilla bean ice cream with salted caramel drizzle and fresh berries."
-                     data-tags="Sweet,New,Chocolate">
-                    <div class="mimg">
-                        <img src="~/img/menu/5.jpg" alt="Lava Cake" />
-                        <div class="mbdg new"><i class="fas fa-star"></i> New</div>
-                        <div class="mhrt"><i class="far fa-heart"></i></div>
-                    </div>
-                    <div class="mbody">
-                        <div class="mcat">Desserts</div>
-                        <div class="mtit">Nutella Lava Cake</div>
-                        <div class="mdesc">Molten chocolate cake with Nutella center, vanilla ice cream &amp; caramel</div>
-                        <div class="mfoot">
-                            <div>
-                                <div class="mprice">$8.99 <small>$11.99</small></div>
-                                <div class="mstars"><i class="fas fa-star"></i> <span style="color:#bbb;font-size:.7rem;">(56)</span></div>
-                            </div>
-                            <button class="madd" title="View Details"><i class="fas fa-plus"></i></button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- CARD 6: Pasta -->
-            <div class="col-sm-6 col-lg-4 mwrap" data-c="pasta" data-aos="fade-up" data-aos-delay="160">
-                <div class="mcard"
-                     data-img="/img/menu/6.jpg"
-                     data-title="Truffle Mushroom Pasta"
-                     data-cat="Pasta"
-                     data-price="$16.99" data-old=""
-                     data-rating="4.9" data-reviews="88"
-                     data-cal="560" data-time="20"
-                     data-desc="Al dente tagliatelle tossed with mixed wild mushrooms, freshly shaved black truffle, aged parmesan, fresh thyme and a touch of cream in garlic butter."
-                     data-tags="Vegetarian,Chef's Pick,Italian">
-                    <div class="mimg">
-                        <img src="~/img/menu/6.jpg" alt="Pasta" />
-                        <div class="mbdg hot">Chef's Pick</div>
-                        <div class="mhrt"><i class="far fa-heart"></i></div>
-                    </div>
-                    <div class="mbody">
-                        <div class="mcat">Pasta</div>
-                        <div class="mtit">Truffle Mushroom Pasta</div>
-                        <div class="mdesc">Al dente tagliatelle, wild mushrooms, black truffle, parmesan &amp; thyme</div>
-                        <div class="mfoot">
-                            <div>
-                                <div class="mprice">$16.99</div>
-                                <div class="mstars"><i class="fas fa-star"></i> <span style="color:#bbb;font-size:.7rem;">(88)</span></div>
-                            </div>
-                            <button class="madd" title="View Details"><i class="fas fa-plus"></i></button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            }
         </div>
         <!-- end #mgrid -->
         <div class="text-center mt-5"><a href="#" class="btn-red"><i class="fas fa-th-large"></i>View Full Menu</a></div>
@@ -409,31 +257,34 @@
 </div>
 
 <!-- SPECIAL OFFER -->
-<section id="special">
-    <div class="spbg"></div>
-    <div class="container" style="position:relative;z-index:2;">
-        <div class="row align-items-center g-5">
-            <div class="col-lg-6" data-aos="fade-right">
-                <div class="sptag"><i class="fas fa-bolt me-1"></i>Limited Time Offer</div>
-                <h2 class="sptitle">Get 30% Off<br />Our Signature<br /><span>Burger</span> Meal</h2>
-                <p class="spdesc">Don't miss our weekend special - grab our award-winning signature burger combo with loaded fries and a premium shake at an unbeatable price.</p>
-                <div class="cdwrap">
-                    <div class="cditem"><span class="cdnum" id="cdH">08</span><span class="cdlbl">Hours</span></div>
-                    <div class="cditem"><span class="cdnum" id="cdM">45</span><span class="cdlbl">Minutes</span></div>
-                    <div class="cditem"><span class="cdnum" id="cdS">30</span><span class="cdlbl">Seconds</span></div>
+@if (Model.SpecialOffer != null)
+{
+    <section id="special">
+        <div class="spbg"></div>
+        <div class="container" style="position:relative;z-index:2;">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6" data-aos="fade-right">
+                    <div class="sptag"><i class="fas fa-bolt me-1"></i>Limited Time Offer</div>
+                    <h2 class="sptitle">@Model.SpecialOffer.Title</h2>
+                    <p class="spdesc">@Model.SpecialOffer.Description</p>
+                    <div class="cdwrap">
+                        <div class="cditem"><span class="cdnum" id="cdH">08</span><span class="cdlbl">Hours</span></div>
+                        <div class="cditem"><span class="cdnum" id="cdM">45</span><span class="cdlbl">Minutes</span></div>
+                        <div class="cditem"><span class="cdnum" id="cdS">30</span><span class="cdlbl">Seconds</span></div>
+                    </div>
+                    <a href="#menu" class="btn-red"><i class="fas fa-shopping-cart"></i>Grab the Deal</a>
                 </div>
-                <a href="#menu" class="btn-red"><i class="fas fa-shopping-cart"></i>Grab the Deal</a>
-            </div>
-            <div class="col-lg-6" data-aos="fade-left">
-                <div class="spimgw">
-                    <div class="spglow"></div>
-                    <div class="sppbdg"><span class="old">$24.99</span><span class="np">$17.49</span></div>
-                    <img src="~/img/off-img.jpg" alt="Special Burger" />
+                <div class="col-lg-6" data-aos="fade-left">
+                    <div class="spimgw">
+                        <div class="spglow"></div>
+                        <div class="sppbdg"><span class="old">$@Model.SpecialOffer.OldPrice.ToString("0.00")</span><span class="np">$@Model.SpecialOffer.NewPrice.ToString("0.00")</span></div>
+                        <img src="@Model.SpecialOffer.ImageUrl" alt="@Model.SpecialOffer.Title" />
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
+}
 
 <!-- ============================================================
    GALLERY - FIX 7 (click opens detail popup)
@@ -446,46 +297,18 @@
             <div class="sline"></div>
         </div>
         <div class="ggrid" data-aos="fade-up">
-            <div class="gitem"
-                 data-gi="0"
-                 data-gimg="/img/portfolio/work1.jpg"
-                 data-gtitle="Gourmet Burgers"
-                 data-gdesc="Our award-winning smash burgers, hand-crafted with 100% premium beef, aged cheddar and house-made sauces.">
-                <img src="~/img/portfolio/work1.jpg" alt="Burgers" />
-                <div class="gover"><span><i class="fas fa-expand-alt"></i> Gourmet Burgers</span></div>
-            </div>
-            <div class="gitem"
-                 data-gi="1"
-                 data-gimg="/img/portfolio/work2.jpg"
-                 data-gtitle="Wood-Fired Pizza"
-                 data-gdesc="Authentic Neapolitan-style pizzas fired at 900deg F in our wood-burning stone oven for the perfect char.">
-                <img src="~/img/portfolio/work2.jpg" alt="Pizza" />
-                <div class="gover"><span><i class="fas fa-expand-alt"></i> Wood-Fired Pizza</span></div>
-            </div>
-            <div class="gitem"
-                 data-gi="2"
-                 data-gimg="/img/portfolio/work3.jpg"
-                 data-gtitle="Crispy Fried Chicken"
-                 data-gdesc="Double-brined, hand-battered chicken fried to golden perfection using our 15-spice secret blend.">
-                <img src="~/img/portfolio/work3.jpg" alt="Chicken" />
-                <div class="gover"><span><i class="fas fa-expand-alt"></i> Crispy Fried Chicken</span></div>
-            </div>
-            <div class="gitem"
-                 data-gi="3"
-                 data-gimg="/img/portfolio/work4.jpg"
-                 data-gtitle="Sweet Desserts"
-                 data-gdesc="Handcrafted desserts - from molten lava cakes to artisan ice cream sundaes and seasonal pastries.">
-                <img src="~/img/portfolio/work4.jpg" alt="Desserts" />
-                <div class="gover"><span><i class="fas fa-expand-alt"></i> Sweet Desserts</span></div>
-            </div>
-            <div class="gitem"
-                 data-gi="4"
-                 data-gimg="/img/portfolio/work5.jpg"
-                 data-gtitle="Fresh Wraps &amp; Rolls"
-                 data-gdesc="Loaded fresh wraps packed with grilled proteins, crunchy vegetables and our house-made sauces.">
-                <img src="~/img/portfolio/work5.jpg" alt="Wraps" />
-                <div class="gover"><span><i class="fas fa-expand-alt"></i> Fresh Wraps &amp; Rolls</span></div>
-            </div>
+            @for (int i = 0; i < Model.ShowCases.Count; i++)
+            {
+                var sc = Model.ShowCases[i];
+                <div class="gitem"
+                     data-gi="@i"
+                     data-gimg="@sc.ImageUrl"
+                     data-gtitle="@sc.Title"
+                     data-gdesc="@sc.Description">
+                    <img src="@sc.ImageUrl" alt="@sc.Title" />
+                    <div class="gover"><span><i class="fas fa-expand-alt"></i> @sc.Title</span></div>
+                </div>
+            }
         </div>
     </div>
 </section>
@@ -518,66 +341,24 @@
             <p class="sdesc mx-auto" style="max-width:480px;">From humble beginnings to the city's most beloved restaurant - every chapter written with passion.</p>
         </div>
         <div class="timeline" data-aos="fade-up">
-            <div class="tli">
-                <div class="tl-left">
-                    <div class="tlyear">2012</div>
-                    <h5>Evolution of Restaurants</h5>
-                    <p>Sarab opens its first 20-seat diner on Flavor Street. Within 3 months, lines stretch around the block every evening as word of our food spreads.</p>
+            @foreach (var h in Model.Histories)
+            {
+                <div class="tli">
+                    <div class="tl-left">
+                        <div class="tlyear">@h.Year</div>
+                        <h5>@h.Title</h5>
+                        <p>@h.Description</p>
+                    </div>
+                    <div class="tl-center">
+                        <div class="tldot"></div>
+                    </div>
+                    <div class="tl-right">
+                        <div class="tlyear">@h.Year</div>
+                        <h5>@h.Title</h5>
+                        <p>@h.Description</p>
+                    </div>
                 </div>
-                <div class="tl-center">
-                    <div class="tldot"></div>
-                </div>
-                <div class="tl-right">
-                    <div class="tlyear">2012</div>
-                    <h5>Evolution of Restaurants</h5>
-                    <p>Sarab opens its first 20-seat diner on Flavor Street. Within 3 months, lines stretch around the block every evening as word of our food spreads.</p>
-                </div>
-            </div>
-            <div class="tli">
-                <div class="tl-left">
-                    <div class="tlyear">2015</div>
-                    <h5>Fine Dining &amp; The Concept</h5>
-                    <p>Expanding the vision - we introduced our signature tasting menu and hired our first Michelin-trained chef, elevating our craft to remarkable new heights.</p>
-                </div>
-                <div class="tl-center">
-                    <div class="tldot"></div>
-                </div>
-                <div class="tl-right">
-                    <div class="tlyear">2015</div>
-                    <h5>Fine Dining &amp; The Concept</h5>
-                    <p>Expanding the vision - we introduced our signature tasting menu and hired our first Michelin-trained chef, elevating our craft to remarkable new heights.</p>
-                </div>
-            </div>
-            <div class="tli">
-                <div class="tl-left">
-                    <div class="tlyear">2019</div>
-                    <h5>Modern Fast Food Origins</h5>
-                    <p>Launched our signature fast-food line, merging gourmet quality with speed and convenience. Within 6 months we won 3 prestigious culinary awards nationally.</p>
-                </div>
-                <div class="tl-center">
-                    <div class="tldot"></div>
-                </div>
-                <div class="tl-right">
-                    <div class="tlyear">2019</div>
-                    <h5>Modern Fast Food Origins</h5>
-                    <p>Launched our signature fast-food line, merging gourmet quality with speed and convenience. Within 6 months we won 3 prestigious culinary awards nationally.</p>
-                </div>
-            </div>
-            <div class="tli">
-                <div class="tl-left">
-                    <div class="tlyear">2026</div>
-                    <h5>National Expansion</h5>
-                    <p>Now operating in 8 cities across the US with an online delivery platform handling 10,000+ orders weekly - and growing every single day.</p>
-                </div>
-                <div class="tl-center">
-                    <div class="tldot"></div>
-                </div>
-                <div class="tl-right">
-                    <div class="tlyear">2026</div>
-                    <h5>National Expansion</h5>
-                    <p>Now operating in 8 cities across the US with an online delivery platform handling 10,000+ orders weekly - and growing every single day.</p>
-                </div>
-            </div>
+            }
         </div>
     </div>
 </section>
@@ -591,58 +372,39 @@
             <div class="sline"></div>
         </div>
         <div class="row g-4">
-            <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="0">
-                <div class="chcard">
-                    <div class="chimg">
-                        <img src="~/img/chefs/1.jpg" alt="" />
-                        <div class="chsoc"><a href="#"><i class="fab fa-instagram"></i></a><a href="#"><i class="fab fa-facebook-f"></i></a><a href="#"><i class="fab fa-twitter"></i></a></div>
-                    </div>
-                    <div class="chbody">
-                        <div class="chnm">Alice Mortal</div>
-                        <div class="chrole">Head Chef</div>
-                        <div class="chexp">12 years experience</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="80">
-                <div class="chcard">
-                    <div class="chimg">
-                        <img src="~/img/chefs/2.jpg" alt="" />
-                        <div class="chsoc"><a href="#"><i class="fab fa-instagram"></i></a><a href="#"><i class="fab fa-facebook-f"></i></a><a href="#"><i class="fab fa-twitter"></i></a></div>
-                    </div>
-                    <div class="chbody">
-                        <div class="chnm">Michael Corn</div>
-                        <div class="chrole">Grill Master</div>
-                        <div class="chexp">8 years experience</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="160">
-                <div class="chcard">
-                    <div class="chimg">
-                        <img src="~/img/chefs/3.jpg" alt="" />
-                        <div class="chsoc"><a href="#"><i class="fab fa-instagram"></i></a><a href="#"><i class="fab fa-facebook-f"></i></a><a href="#"><i class="fab fa-twitter"></i></a></div>
-                    </div>
-                    <div class="chbody">
-                        <div class="chnm">Faz Chowdel</div>
-                        <div class="chrole">Pastry Chef</div>
-                        <div class="chexp">10 years experience</div>
+            @{
+                int chefDelay = 0;
+            }
+            @foreach (var chef in Model.Chefs)
+            {
+                <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="@chefDelay">
+                    <div class="chcard">
+                        <div class="chimg">
+                            <img src="@chef.ImageUrl" alt="@chef.FullName" />
+                            <div class="chsoc">
+                                @if (!string.IsNullOrEmpty(chef.InstagramUrl))
+                                {
+                                    <a href="@(chef.InstagramUrl == "#" ? "https://www.instagram.com" : chef.InstagramUrl)" target="_blank" rel="noopener noreferrer"><i class="fab fa-instagram"></i></a>
+                                }
+                                @if (!string.IsNullOrEmpty(chef.FacebookUrl))
+                                {
+                                    <a href="@(chef.FacebookUrl == "#" ? "https://www.facebook.com" : chef.FacebookUrl)" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook-f"></i></a>
+                                }
+                                @if (!string.IsNullOrEmpty(chef.TwitterUrl))
+                                {
+                                    <a href="@(chef.TwitterUrl == "#" ? "https://twitter.com" : chef.TwitterUrl)" target="_blank" rel="noopener noreferrer"><i class="fab fa-twitter"></i></a>
+                                }
+                            </div>
+                        </div>
+                        <div class="chbody">
+                            <div class="chnm">@chef.FullName</div>
+                            <div class="chrole">@chef.Role</div>
+                            <div class="chexp">@chef.ExperienceYears years experience</div>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="240">
-                <div class="chcard">
-                    <div class="chimg">
-                        <img src="~/img/chefs/4.jpg" alt="" />
-                        <div class="chsoc"><a href="#"><i class="fab fa-instagram"></i></a><a href="#"><i class="fab fa-facebook-f"></i></a><a href="#"><i class="fab fa-twitter"></i></a></div>
-                    </div>
-                    <div class="chbody">
-                        <div class="chnm">William Latnum</div>
-                        <div class="chrole">Pizza Artisan</div>
-                        <div class="chexp">9 years experience</div>
-                    </div>
-                </div>
-            </div>
+                chefDelay += 80;
+            }
         </div>
     </div>
 </section>
@@ -659,41 +421,16 @@
         <div class="row g-4 align-items-start">
             <div class="col-lg-5" data-aos="fade-right">
                 <div class="hrscard">
-                    <div class="hrsrow">
-                        <span class="hrsday"><i class="fas fa-calendar-day me-2" style="color:var(--secondary);"></i>Monday - Tuesday</span>
-                        <div class="d-flex align-items-center gap-2">
-                            <div class="hdot off"></div>
-                            <span class="hrstime" style="color:#ff6b6b;">Closed</span>
+                    @foreach (var hr in Model.OpeningHours)
+                    {
+                        <div class="hrsrow">
+                            <span class="hrsday"><i class="fas fa-calendar-day me-2" style="color:var(--secondary);"></i>@hr.DayRange</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="hdot @(hr.IsClosed ? "off" : "on")"></div>
+                                <span class="hrstime" style="@(hr.IsClosed ? "color:#ff6b6b;" : "")">@hr.TimeRange</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="hrsrow">
-                        <span class="hrsday"><i class="fas fa-calendar-day me-2" style="color:var(--secondary);"></i>Wednesday - Thursday</span>
-                        <div class="d-flex align-items-center gap-2">
-                            <div class="hdot on"></div>
-                            <span class="hrstime">09:00 AM - 10:00 PM</span>
-                        </div>
-                    </div>
-                    <div class="hrsrow">
-                        <span class="hrsday"><i class="fas fa-calendar-day me-2" style="color:var(--secondary);"></i>Friday</span>
-                        <div class="d-flex align-items-center gap-2">
-                            <div class="hdot on"></div>
-                            <span class="hrstime">09:00 AM - 11:00 PM</span>
-                        </div>
-                    </div>
-                    <div class="hrsrow">
-                        <span class="hrsday"><i class="fas fa-calendar-day me-2" style="color:var(--secondary);"></i>Saturday</span>
-                        <div class="d-flex align-items-center gap-2">
-                            <div class="hdot on"></div>
-                            <span class="hrstime">10:00 AM - 11:30 PM</span>
-                        </div>
-                    </div>
-                    <div class="hrsrow">
-                        <span class="hrsday"><i class="fas fa-calendar-day me-2" style="color:var(--secondary);"></i>Sunday</span>
-                        <div class="d-flex align-items-center gap-2">
-                            <div class="hdot on"></div>
-                            <span class="hrstime">11:00 AM - 09:00 PM</span>
-                        </div>
-                    </div>
+                    }
                 </div>
             </div>
             <div class="col-lg-3" data-aos="zoom-in">
@@ -707,9 +444,9 @@
             <div class="col-lg-4" data-aos="fade-left">
                 <div class="hrscard">
                     <h5 style="color:#fff;margin-bottom:18px;font-family:'Poppins',sans-serif;font-size:.95rem;font-weight:700;"><i class="fas fa-map-marker-alt me-2" style="color:var(--secondary);"></i>Find Us</h5>
-                    <div class="hrsrow"><span class="hrsday"><i class="fas fa-location-dot me-2" style="color:var(--secondary);"></i>Address</span><span class="hrstime" style="font-size:.8rem;">42 Flavor Street, NY</span></div>
-                    <div class="hrsrow"><span class="hrsday"><i class="fas fa-phone me-2" style="color:var(--secondary);"></i>Phone</span><span class="hrstime" style="font-size:.8rem;">+1 (800) 123-4567</span></div>
-                    <div class="hrsrow"><span class="hrsday"><i class="fas fa-envelope me-2" style="color:var(--secondary);"></i>Email</span><span class="hrstime" style="font-size:.8rem;">hello@sarabfood.com</span></div>
+                    <div class="hrsrow"><span class="hrsday"><i class="fas fa-location-dot me-2" style="color:var(--secondary);"></i>Address</span><span class="hrstime" style="font-size:.8rem;">@(Model.SiteSettings.GetValueOrDefault("ShortAddress") ?? "42 Flavor Street, NY")</span></div>
+                    <div class="hrsrow"><span class="hrsday"><i class="fas fa-phone me-2" style="color:var(--secondary);"></i>Phone</span><span class="hrstime" style="font-size:.8rem;">@(Model.SiteSettings.GetValueOrDefault("Phone") ?? "+1 (800) 123-4567")</span></div>
+                    <div class="hrsrow"><span class="hrsday"><i class="fas fa-envelope me-2" style="color:var(--secondary);"></i>Email</span><span class="hrstime" style="font-size:.8rem;">@(Model.SiteSettings.GetValueOrDefault("Email") ?? "hello@sarabfood.com")</span></div>
                 </div>
             </div>
         </div>
@@ -726,62 +463,28 @@
         </div>
         <div class="swiper tesSwiper" data-aos="fade-up">
             <div class="swiper-wrapper">
-                <div class="swiper-slide">
-                    <div class="tescard">
-                        <div class="tesq">"</div>
-                        <div class="tess"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                        <p class="testxt">Honestly the best burgers I've ever had. The smash burger is incredible - perfectly crispy edges, juicy inside, and those pickles! We come every Friday now.</p>
-                        <div class="tesauth">
-                            <img src="~/img/testimonial/1.jpg" alt="" />
-                            <div>
-                                <div class="tesnm">Monica Wilber</div>
-                                <div class="tesrl">Regular Customer</div>
+                @foreach (var fb in Model.FeedBacks)
+                {
+                    <div class="swiper-slide">
+                        <div class="tescard">
+                            <div class="tesq">"</div>
+                            <div class="tess">
+                                @for (int i = 0; i < fb.Rating; i++)
+                                {
+                                    <i class="fas fa-star"></i>
+                                }
+                            </div>
+                            <p class="testxt">@fb.Comment</p>
+                            <div class="tesauth">
+                                <img src="@fb.ImageUrl" alt="@fb.CustomerName" />
+                                <div>
+                                    <div class="tesnm">@fb.CustomerName</div>
+                                    <div class="tesrl">@fb.Role</div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="swiper-slide">
-                    <div class="tescard">
-                        <div class="tesq">"</div>
-                        <div class="tess"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                        <p class="testxt">Ordered delivery and the food arrived hot and fresh in 22 minutes. Portions are generous. Sarab has become my go-to comfort food spot without question.</p>
-                        <div class="tesauth">
-                            <img src="~/img/testimonial/2.jpg" alt="" />
-                            <div>
-                                <div class="tesnm">Cameron Fox</div>
-                                <div class="tesrl">Food Blogger</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="swiper-slide">
-                    <div class="tescard">
-                        <div class="tesq">"</div>
-                        <div class="tess"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                        <p class="testxt">The truffle pasta blew my mind. I didn't expect that quality from a fast food place. Great ambiance, super friendly staff. Highly recommended!</p>
-                        <div class="tesauth">
-                            <img src="~/img/testimonial/3.jpg" alt="" />
-                            <div>
-                                <div class="tesnm">Priya Sharma</div>
-                                <div class="tesrl">Food Enthusiast</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="swiper-slide">
-                    <div class="tescard">
-                        <div class="tesq">"</div>
-                        <div class="tess"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                        <p class="testxt">Catered our office party of 50 people and everything was flawless. Fresh, delicious, on time and well presented. Nashville chicken was the absolute star!</p>
-                        <div class="tesauth">
-                            <img src="~/img/testimonial/4.jpg" alt="" />
-                            <div>
-                                <div class="tesnm">David Park</div>
-                                <div class="tesrl">Corporate Client</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                }
             </div>
             <div class="swiper-pagination mt-4" style="position:static;"></div>
         </div>
@@ -974,10 +677,10 @@
                         <div class="ctinfo"><strong>Working Hours</strong><span>Wed - Sun: 9 AM - 11 PM</span></div>
                     </div>
                     <div class="ctsocrow">
-                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#"><i class="fab fa-instagram"></i></a>
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-                        <a href="#"><i class="fab fa-youtube"></i></a>
+                        <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-instagram"></i></a>
+                        <a href="https://twitter.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-twitter"></i></a>
+                        <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer"><i class="fab fa-youtube"></i></a>
                     </div>
                 </div>
             </div>
