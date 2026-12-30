@@ -19,6 +19,10 @@ public class AppDbContext : IdentityDbContext
     public DbSet<ShowCase> ShowCases { get; set; }
     public DbSet<SiteSetting> SiteSettings { get; set; }
     public DbSet<SpecialOffer> SpecialOffers { get; set; }
+    public DbSet<Reservation> Reservations { get; set; }
+    public DbSet<ContactUs> ContactUs { get; set; }
+    public DbSet<Subscribe> Subscribes { get; set; }
+    public DbSet<BlogPost> BlogPosts { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

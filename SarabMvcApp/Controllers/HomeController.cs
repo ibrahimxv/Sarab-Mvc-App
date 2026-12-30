@@ -57,6 +57,60 @@ namespace SarabMvcApp.Controllers
             return View(vm);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Reserve(Reservation model)
+        {
+            if (ModelState.IsValid)
+            {
+                model.CreatedAt = DateTime.UtcNow;
+                _context.Reservations.Add(model);
+                await _context.SaveChangesAsync();
+                return Json(new { success = true, message = "Table reserved! We'll confirm via email shortly." });
+            }
+
+            return Json(new { success = false, message = "Please fill in all required reservation fields." });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Contact(ContactUs model)
+        {
+            if (ModelState.IsValid)
+            {
+                model.CreatedAt = DateTime.UtcNow;
+                _context.ContactUs.Add(model);
+                await _context.SaveChangesAsync();
+                return Json(new { success = true, message = "Message sent! We'll reply within 2 hours." });
+            }
+
+            return Json(new { success = false, message = "Please fill in all required contact fields." });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Subscribe(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                return Json(new { success = false, message = "Please enter a valid email address." });
+            }
+
+            var normalizedEmail = email.Trim();
+            bool exists = await _context.Subscribes.AnyAsync(s => s.Email == normalizedEmail);
+            if (!exists)
+            {
+                _context.Subscribes.Add(new Subscribe
+                {
+                    Email = normalizedEmail,
+                    SubscribedAt = DateTime.UtcNow
+                });
+                await _context.SaveChangesAsync();
+            }
+
+            return Json(new { success = true, message = "Subscribed!" });
+        }
+
         public IActionResult Privacy()
         {
             return View();

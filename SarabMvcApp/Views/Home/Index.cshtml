@@ -527,41 +527,43 @@
             </div>
             <div class="col-lg-8" data-aos="fade-left">
                 <div class="fcard">
-                    <div class="row g-3">
-                        <div class="col-sm-6"><label class="flbl">Full Name *</label><input type="text" class="fctrl" placeholder="John Doe" /></div>
-                        <div class="col-sm-6"><label class="flbl">Phone Number *</label><input type="tel" class="fctrl" placeholder="+1 (800) 000-0000" /></div>
-                        <div class="col-sm-6"><label class="flbl">Email Address *</label><input type="email" class="fctrl" placeholder="you@email.com" /></div>
-                        <div class="col-sm-6">
-                            <label class="flbl">Number of Guests *</label>
-                            <select class="fctrl">
-                                <option>1 Person</option>
-                                <option>2 People</option>
-                                <option>3 - 4 People</option>
-                                <option>5 - 6 People</option>
-                                <option>7 -10 People</option>
-                                <option>10+ People</option>
-                            </select>
+                    <form asp-controller="Home" asp-action="Reserve" method="post" id="resForm">
+                        <div class="row g-3">
+                            <div class="col-sm-6"><label class="flbl">Full Name *</label><input type="text" name="FullName" class="fctrl" placeholder="John Doe" required /></div>
+                            <div class="col-sm-6"><label class="flbl">Phone Number *</label><input type="tel" name="PhoneNumber" class="fctrl" placeholder="+1 (800) 000-0000" required /></div>
+                            <div class="col-sm-6"><label class="flbl">Email Address *</label><input type="email" name="Email" class="fctrl" placeholder="you@email.com" required /></div>
+                            <div class="col-sm-6">
+                                <label class="flbl">Number of Guests *</label>
+                                <select name="GuestCount" class="fctrl" required>
+                                    <option value="1 Person">1 Person</option>
+                                    <option value="2 People">2 People</option>
+                                    <option value="3 - 4 People">3 - 4 People</option>
+                                    <option value="5 - 6 People">5 - 6 People</option>
+                                    <option value="7 - 10 People">7 - 10 People</option>
+                                    <option value="10+ People">10+ People</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6"><label class="flbl">Date *</label><input type="date" name="ReservationDate" class="fctrl" required /></div>
+                            <div class="col-sm-6">
+                                <label class="flbl">Time *</label>
+                                <select name="Time" class="fctrl" required>
+                                    <option value="09:00 AM">09:00 AM</option>
+                                    <option value="10:00 AM">10:00 AM</option>
+                                    <option value="11:00 AM">11:00 AM</option>
+                                    <option value="12:00 PM">12:00 PM</option>
+                                    <option value="01:00 PM">01:00 PM</option>
+                                    <option value="02:00 PM">02:00 PM</option>
+                                    <option value="06:00 PM">06:00 PM</option>
+                                    <option value="07:00 PM">07:00 PM</option>
+                                    <option value="08:00 PM">08:00 PM</option>
+                                    <option value="09:00 PM">09:00 PM</option>
+                                    <option value="10:00 PM">10:00 PM</option>
+                                </select>
+                            </div>
+                            <div class="col-12"><label class="flbl">Special Requests</label><textarea name="SpecialRequests" class="fctrl" rows="3" placeholder="Allergies, dietary needs, special occasions..."></textarea></div>
+                            <div class="col-12"><button type="submit" class="btn-red w-100 justify-content-center" id="resBtn"><i class="fas fa-calendar-check"></i>Confirm Reservation</button></div>
                         </div>
-                        <div class="col-sm-6"><label class="flbl">Date *</label><input type="date" class="fctrl" /></div>
-                        <div class="col-sm-6">
-                            <label class="flbl">Time *</label>
-                            <select class="fctrl">
-                                <option>09:00 AM</option>
-                                <option>10:00 AM</option>
-                                <option>11:00 AM</option>
-                                <option>12:00 PM</option>
-                                <option>01:00 PM</option>
-                                <option>02:00 PM</option>
-                                <option>06:00 PM</option>
-                                <option>07:00 PM</option>
-                                <option>08:00 PM</option>
-                                <option>09:00 PM</option>
-                                <option>10:00 PM</option>
-                            </select>
-                        </div>
-                        <div class="col-12"><label class="flbl">Special Requests</label><textarea class="fctrl" rows="3" placeholder="Allergies, dietary needs, special occasions..."></textarea></div>
-                        <div class="col-12"><button class="btn-red w-100 justify-content-center" id="resBtn"><i class="fas fa-calendar-check"></i>Confirm Reservation</button></div>
-                    </div>
+                    </form>
                     <div class="sucmsg" id="resOk">
                         <i class="fas fa-check-circle"></i>
                         <p>Table reserved! We'll confirm via email shortly.</p>
@@ -635,10 +637,10 @@
             <span class="slbl" style="color:rgba(255,255,255,.7);">Stay Connected</span>
             <h2 class="mb-3" style="color:#fff;">Subscribe &amp; Get Exclusive <span style="color:var(--secondary);">Deals</span></h2>
             <p class="mb-4" style="color:rgba(255,255,255,.78);">Get 15% off your first order plus early access to new menu items</p>
-            <div class="nl-form-wrap">
-                <input class="nlinput" type="email" id="nlEmail" placeholder="Enter your email address..." />
-                <button class="nlbtn" id="nlBtn"><i class="fas fa-paper-plane me-1"></i>Subscribe</button>
-            </div>
+            <form asp-controller="Home" asp-action="Subscribe" method="post" id="nlForm" class="nl-form-wrap">
+                <input class="nlinput" type="email" name="email" id="nlEmail" placeholder="Enter your email address..." required />
+                <button type="submit" class="nlbtn" id="nlBtn"><i class="fas fa-paper-plane me-1"></i>Subscribe</button>
+            </form>
             <p style="color:rgba(255,255,255,.45);font-size:.76rem;margin-top:11px;"><i class="fas fa-lock me-1"></i>No spam, unsubscribe anytime.</p>
         </div>
     </div>
@@ -686,23 +688,25 @@
             </div>
             <div class="col-lg-8" data-aos="fade-left">
                 <div class="fcard">
-                    <div class="row g-3">
-                        <div class="col-sm-6"><label class="flbl">Your Name *</label><input type="text" class="fctrl" placeholder="John Doe" /></div>
-                        <div class="col-sm-6"><label class="flbl">Email Address *</label><input type="email" class="fctrl" placeholder="you@email.com" /></div>
-                        <div class="col-sm-6"><label class="flbl">Phone Number</label><input type="tel" class="fctrl" placeholder="+1 (800) 000-0000" /></div>
-                        <div class="col-sm-6">
-                            <label class="flbl">Subject *</label>
-                            <select class="fctrl">
-                                <option>General Inquiry</option>
-                                <option>Catering &amp; Events</option>
-                                <option>Feedback</option>
-                                <option>Partnership</option>
-                                <option>Media &amp; Press</option>
-                            </select>
+                    <form asp-controller="Home" asp-action="Contact" method="post" id="ctcForm">
+                        <div class="row g-3">
+                            <div class="col-sm-6"><label class="flbl">Your Name *</label><input type="text" name="Name" class="fctrl" placeholder="John Doe" required /></div>
+                            <div class="col-sm-6"><label class="flbl">Email Address *</label><input type="email" name="Email" class="fctrl" placeholder="you@email.com" required /></div>
+                            <div class="col-sm-6"><label class="flbl">Phone Number</label><input type="tel" name="PhoneNumber" class="fctrl" placeholder="+1 (800) 000-0000" /></div>
+                            <div class="col-sm-6">
+                                <label class="flbl">Subject *</label>
+                                <select name="Subject" class="fctrl" required>
+                                    <option value="General Inquiry">General Inquiry</option>
+                                    <option value="Catering & Events">Catering &amp; Events</option>
+                                    <option value="Feedback">Feedback</option>
+                                    <option value="Partnership">Partnership</option>
+                                    <option value="Media & Press">Media &amp; Press</option>
+                                </select>
+                            </div>
+                            <div class="col-12"><label class="flbl">Message *</label><textarea name="Message" class="fctrl" rows="5" placeholder="Write your message here..." required></textarea></div>
+                            <div class="col-12"><button type="submit" class="btn-red" id="ctcBtn"><i class="fas fa-paper-plane"></i>Send Message</button></div>
                         </div>
-                        <div class="col-12"><label class="flbl">Message *</label><textarea class="fctrl" rows="5" placeholder="Write your message here..."></textarea></div>
-                        <div class="col-12"><button class="btn-red" id="ctcBtn"><i class="fas fa-paper-plane"></i>Send Message</button></div>
-                    </div>
+                    </form>
                     <div class="sucmsg" id="ctcOk">
                         <i class="fas fa-check-circle"></i>
                         <p>Message sent! We'll reply within 2 hours.</p>

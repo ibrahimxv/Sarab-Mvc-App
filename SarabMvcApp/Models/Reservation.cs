@@ -1,6 +1,8 @@
-﻿namespace SarabMvcApp.Models;
+﻿using SarabMvcApp.Models.Common;
 
-public class Reservation
+namespace SarabMvcApp.Models;
+
+public class Reservation : BaseEntity
 {
     public string FullName { get; set; } = null!;
     public string PhoneNumber { get; set; } = null!;

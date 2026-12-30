@@ -1,0 +1,184 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] ?? "Dashboard") - Sarab Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="~/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/css/all.min.css" rel="stylesheet" />
+    <link href="~/css/admin.css" rel="stylesheet" />
+</head>
+<body>
+    <div class="admin-backdrop" id="adminBackdrop"></div>
+
+    <div class="admin-wrapper">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="admin-brand">
+                <div class="admin-brand-icon"><i class="fas fa-utensils"></i></div>
+                <div>
+                    <div class="admin-brand-text">Sar<span>ab</span></div>
+                    <div class="admin-brand-sub">Admin Panel</div>
+                </div>
+            </a>
+
+            <nav class="admin-nav">
+                <div class="admin-nav-label">Overview</div>
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index"
+                   class="admin-nav-link @(currentController == "Dashboard" ? "active" : "")">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <div class="admin-nav-label">Restaurant</div>
+                <a asp-area="Admin" asp-controller="Category" asp-action="Index"
+                   class="admin-nav-link @(currentController == "Category" ? "active" : "")">
+                    <i class="fas fa-layer-group"></i>
+                    <span>Categories</span>
+                </a>
+                <a asp-area="Admin" asp-controller="MenuItem" asp-action="Index"
+                   class="admin-nav-link @(currentController == "MenuItem" ? "active" : "")">
+                    <i class="fas fa-hamburger"></i>
+                    <span>Menu Items</span>
+                </a>
+                <a asp-area="Admin" asp-controller="Tag" asp-action="Index"
+                   class="admin-nav-link @(currentController == "Tag" ? "active" : "")">
+                    <i class="fas fa-tags"></i>
+                    <span>Tags</span>
+                </a>
+                <a asp-area="Admin" asp-controller="SpecialOffer" asp-action="Index"
+                   class="admin-nav-link @(currentController == "SpecialOffer" ? "active" : "")">
+                    <i class="fas fa-bolt"></i>
+                    <span>Special Offers</span>
+                </a>
+
+                <div class="admin-nav-label">Content</div>
+                <a asp-area="Admin" asp-controller="Chef" asp-action="Index"
+                   class="admin-nav-link @(currentController == "Chef" ? "active" : "")">
+                    <i class="fas fa-user-tie"></i>
+                    <span>Chefs</span>
+                </a>
+                <a asp-area="Admin" asp-controller="ShowCase" asp-action="Index"
+                   class="admin-nav-link @(currentController == "ShowCase" ? "active" : "")">
+                    <i class="fas fa-images"></i>
+                    <span>Gallery</span>
+                </a>
+                <a asp-area="Admin" asp-controller="History" asp-action="Index"
+                   class="admin-nav-link @(currentController == "History" ? "active" : "")">
+                    <i class="fas fa-history"></i>
+                    <span>History</span>
+                </a>
+                <a asp-area="Admin" asp-controller="OpeningHour" asp-action="Index"
+                   class="admin-nav-link @(currentController == "OpeningHour" ? "active" : "")">
+                    <i class="fas fa-clock"></i>
+                    <span>Opening Hours</span>
+                </a>
+                <a asp-area="Admin" asp-controller="FeedBack" asp-action="Index"
+                   class="admin-nav-link @(currentController == "FeedBack" ? "active" : "")">
+                    <i class="fas fa-star"></i>
+                    <span>Feedbacks</span>
+                </a>
+                <a asp-area="Admin" asp-controller="BlogPost" asp-action="Index"
+                   class="admin-nav-link @(currentController == "BlogPost" ? "active" : "")">
+                    <i class="fas fa-newspaper"></i>
+                    <span>Blog Posts</span>
+                </a>
+
+                <div class="admin-nav-label">Inbox &amp; Settings</div>
+                <a asp-area="Admin" asp-controller="Reservation" asp-action="Index"
+                   class="admin-nav-link @(currentController == "Reservation" ? "active" : "")">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Reservations</span>
+                </a>
+                <a asp-area="Admin" asp-controller="ContactUs" asp-action="Index"
+                   class="admin-nav-link @(currentController == "ContactUs" ? "active" : "")">
+                    <i class="fas fa-envelope"></i>
+                    <span>Messages</span>
+                </a>
+                <a asp-area="Admin" asp-controller="Subscribe" asp-action="Index"
+                   class="admin-nav-link @(currentController == "Subscribe" ? "active" : "")">
+                    <i class="fas fa-users"></i>
+                    <span>Subscribers</span>
+                </a>
+                <a asp-area="Admin" asp-controller="SiteSetting" asp-action="Index"
+                   class="admin-nav-link @(currentController == "SiteSetting" ? "active" : "")">
+                    <i class="fas fa-cog"></i>
+                    <span>Site Settings</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main -->
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn btn-light d-lg-none border" id="sidebarToggle" type="button">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="admin-page-title">@(ViewData["Title"] ?? "Dashboard")</h1>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <a asp-area="" asp-controller="Home" asp-action="Index" target="_blank" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-external-link-alt me-1"></i>View Site
+                    </a>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-1"></i>@TempData["Success"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle me-1"></i>@TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+
+            <footer class="admin-footer d-flex justify-content-between align-items-center">
+                <span>&copy; 2026 Sarab Restaurant Admin Panel</span>
+                <span>ASP.NET Core MVC</span>
+            </footer>
+        </div>
+    </div>
+
+    <script src="~/js/jquery-3.7.1.min.js"></script>
+    <script src="~/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            var toggle = document.getElementById('sidebarToggle');
+            var sidebar = document.getElementById('adminSidebar');
+            var backdrop = document.getElementById('adminBackdrop');
+
+            if (toggle) {
+                toggle.addEventListener('click', function () {
+                    sidebar.classList.toggle('open');
+                    backdrop.classList.toggle('show');
+                });
+            }
+
+            if (backdrop) {
+                backdrop.addEventListener('click', function () {
+                    sidebar.classList.remove('open');
+                    backdrop.classList.remove('show');
+                });
+            }
+        })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+

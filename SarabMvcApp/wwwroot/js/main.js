@@ -273,38 +273,7 @@ document.getElementById('mpAddCart').addEventListener('click', function() {
 });
 
 
-document.getElementById('resBtn').addEventListener('click', function() {
-    var btn = this;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Booking...';
-    btn.disabled = true;
-    setTimeout(function() {
-        btn.innerHTML = '<i class="fas fa-calendar-check"></i> Confirm Reservation';
-        btn.disabled = false;
-        var ok = document.getElementById('resOk');
-        ok.style.display = 'block';
-        ok.scrollIntoView({
-            behavior: 'smooth',
-            block: 'nearest'
-        });
-    }, 1500);
-});
 
-
-document.getElementById('ctcBtn').addEventListener('click', function() {
-    var btn = this;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
-    btn.disabled = true;
-    setTimeout(function() {
-        btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
-        btn.disabled = false;
-        var ok = document.getElementById('ctcOk');
-        ok.style.display = 'block';
-        ok.scrollIntoView({
-            behavior: 'smooth',
-            block: 'nearest'
-        });
-    }, 1500);
-});
 
 
 var galPop = document.getElementById('galPop');
@@ -406,22 +375,98 @@ setInterval(function() {
     document.getElementById('cdS').textContent = String(cS).padStart(2, '0');
 }, 1000);
 
-/* â”€â”€ NEWSLETTER â”€â”€ */
-document.getElementById('nlBtn').addEventListener('click', function() {
-    var email = document.getElementById('nlEmail').value;
-    if (email && email.includes('@')) {
-        var btn = this;
-        btn.textContent = 'âœ“ Subscribed!';
+
+
+function submitAjaxForm(formId, btnId, loadingHtml, defaultHtml, onSuccess) {
+    var form = document.getElementById(formId);
+    if (!form) return;
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var btn = document.getElementById(btnId);
+        btn.innerHTML = loadingHtml;
+        btn.disabled = true;
+
+        var formData = new FormData(form);
+        var token = formData.get('__RequestVerificationToken') || '';
+
+        fetch(form.action, {
+            method: 'POST',
+            headers: {
+                'RequestVerificationToken': token
+            },
+            body: formData
+        })
+        .then(function(r) {
+            if (!r.ok) {
+                throw new Error('HTTP ' + r.status);
+            }
+            return r.json();
+        })
+        .then(function(data) {
+            btn.innerHTML = defaultHtml;
+            btn.disabled = false;
+            if (data.success) {
+                form.reset();
+                onSuccess(data, btn);
+            } else if (data.message) {
+                alert(data.message);
+            }
+        })
+        .catch(function(err) {
+            btn.innerHTML = defaultHtml;
+            btn.disabled = false;
+            alert('Xəta baş verdi (' + err.message + '). Səhifəni yeniləyib (Ctrl+F5) yenidən yoxlayın.');
+        });
+    });
+}
+
+/* RESERVATION FORM (AJAX) */
+submitAjaxForm(
+    'resForm',
+    'resBtn',
+    '<i class="fas fa-spinner fa-spin"></i> Booking...',
+    '<i class="fas fa-calendar-check"></i> Confirm Reservation',
+    function(data) {
+        var ok = document.getElementById('resOk');
+        ok.querySelector('p').textContent = data.message;
+        ok.style.display = 'block';
+        ok.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+);
+
+/* CONTACT FORM (AJAX) */
+submitAjaxForm(
+    'ctcForm',
+    'ctcBtn',
+    '<i class="fas fa-spinner fa-spin"></i> Sending...',
+    '<i class="fas fa-paper-plane"></i> Send Message',
+    function(data) {
+        var ok = document.getElementById('ctcOk');
+        ok.querySelector('p').textContent = data.message;
+        ok.style.display = 'block';
+        ok.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+);
+
+/* NEWSLETTER (AJAX) */
+submitAjaxForm(
+    'nlForm',
+    'nlBtn',
+    '<i class="fas fa-spinner fa-spin me-1"></i>...',
+    '<i class="fas fa-paper-plane me-1"></i>Subscribe',
+    function(data, btn) {
+        var origHtml = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check me-1"></i> Subscribed!';
         btn.style.background = '#4ade80';
         btn.style.color = '#222';
-        document.getElementById('nlEmail').value = '';
         setTimeout(function() {
-            btn.textContent = 'Subscribe';
+            btn.innerHTML = origHtml;
             btn.style.background = '';
             btn.style.color = '';
         }, 3000);
     }
-});
+);
 
 /*  NUMBER COUNTER ANIMATION*/
 var numAnimated = false;
